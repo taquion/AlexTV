@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cifras y letras</title>
+<meta name="claude:search" content="Versión digital del concurso de televisión de letras y números, para jugar solo o contra otra persona. En letras, eliges vocales y consonantes y formas la palabra más larga con un diccionario en español. En cifras, combinas seis números con sumas, restas, multiplicaciones y divisiones para llegar a un objetivo. Tiene duelo en el mismo teléfono y duelo en línea con código de partida.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700;112,800;100,500;100,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0b2a6b,#06153a);--panel:light-dark(#123a8c,#0c2257);--ink:#fff;--soft:#b9c9f2;--tile:#ffc83d;--tileInk:#1a1300;--acc:#ff4f8b;--ok:#4be3a0;--used:#4466b0;--p1:#ffc83d;--p2:#4be3f0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#06153a;--panel:#0c2257}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(120% 60% at 50% 0%,#2a5ad0 0,transparent 60%);color:var(--ink);font:500 16px/1.45 Archivo,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:720px;margin:0 auto;padding:18px 16px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-weight:800;font-stretch:112%;font-size:clamp(30px,8vw,46px);line-height:1.05;letter-spacing:-.01em}
+h1 span{color:var(--tile)}
+.pill{background:var(--panel);border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600}
+</style>
+<header>
+<h1>Cifras <span>y</span> letras</h1>
+<button class="pill" id="menuBtn" hidden>Menú</button>
+</header>
+
+<style>
+main{max-width:720px;margin:0 auto;padding:8px 16px 40px}
+.board{background:var(--panel);border-radius:22px;padding:18px 14px;box-shadow:inset 0 0 0 2px #ffffff14,0 20px 40px #0004}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.label{color:var(--soft);font-size:14px}
+.label b{color:var(--ink)}
+.clock{font-weight:800;font-stretch:112%;font-size:30px;font-variant-numeric:tabular-nums;min-width:2.2em;text-align:end}
+.clock.low{color:var(--acc)}
+.tabs{display:flex;background:#0003;border-radius:999px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px 18px;border-radius:999px;font-weight:600;min-height:44px;color:var(--soft)}
+.tabs button[aria-selected=true]{background:var(--tile);color:var(--tileInk)}
+.tiles{display:grid;gap:6px;grid-template-columns:repeat(9,minmax(0,1fr))}
+.tiles.six{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.t{aspect-ratio:1;border-radius:10px;background:#ffffff12;display:grid;place-items:center;font-weight:800;font-stretch:112%;font-size:clamp(20px,6vw,34px);text-transform:uppercase;transition:transform .15s,background .15s}
+.t.on{background:var(--tile);color:var(--tileInk);box-shadow:0 4px 0 #c08d00}
+.t.on:active{transform:translateY(2px)}
+.t.used{background:var(--used);color:#ffffff80;box-shadow:none}
+.t.sel{background:var(--acc);color:#fff;box-shadow:0 4px 0 #a8204f}
+.six .t{aspect-ratio:auto;min-height:64px;font-size:clamp(24px,7vw,34px)}
+.target{text-align:center;margin:4px 0 14px}
+.target b{display:inline-block;background:#000a;border:3px solid var(--tile);color:var(--tile);border-radius:14px;padding:4px 22px;font-weight:800;font-stretch:112%;font-size:clamp(44px,14vw,72px);line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.word{min-height:62px;margin:16px 0 10px;border-bottom:3px solid var(--tile);display:flex;align-items:flex-end;justify-content:center;flex-wrap:wrap;padding-bottom:6px;font-weight:800;font-stretch:112%;font-size:clamp(28px,8vw,42px);text-transform:uppercase;letter-spacing:.06em}
+.word i{font-style:normal;color:var(--soft);font-weight:500;font-size:16px;letter-spacing:0;text-transform:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row button{flex:1 1 120px;min-height:48px;border-radius:12px;background:#ffffff18;font-weight:600;padding:8px 12px}
+.row button.main{background:var(--tile);color:var(--tileInk)}
+.row button.alt{background:var(--acc);color:#fff}
+.ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.ops button{min-height:56px;border-radius:12px;background:#ffffff18;font-size:30px;font-weight:800}
+.ops button.sel{background:var(--acc)}
+.msg{min-height:26px;margin-top:12px;text-align:center;font-weight:600}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--acc)}
+.steps{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps li{background:#0003;border-radius:8px;padding:6px 12px;font-weight:600}
+.best{margin-top:14px;background:#0004;border:2px solid var(--tile);border-radius:14px;padding:10px 14px}
+.best span{display:block;font-size:13px;color:var(--soft)}
+.best b{font-weight:800;font-stretch:112%;font-size:28px;color:var(--tile);font-variant-numeric:tabular-nums}
+.best small{display:block;color:var(--soft);font-size:13px;overflow-wrap:anywhere}
+.big{text-align:center;padding:26px 6px}
+.big h2{margin:0 0 6px;font-weight:800;font-stretch:112%;font-size:clamp(28px,8vw,40px);line-height:1.1}
+.big p{margin:0 0 6px;color:var(--soft)}
+.code{display:inline-block;margin:10px 0;font-weight:800;font-stretch:112%;font-size:clamp(40px,12vw,60px);letter-spacing:.18em;color:var(--tile);background:#000a;border-radius:14px;padding:4px 18px}
+</style>
+<main>
+<section class="board" id="board"></section>
+
+<style>
+.sol{margin-top:16px;background:#0003;border-radius:18px;padding:16px}
+.sol h2{margin:0 0 8px;font-size:18px;font-weight:600;color:var(--tile)}
+.sol ol{margin:0;padding-left:22px}
+.sol li{padding:2px 0}
+.wl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.wl li{display:flex;align-items:center;gap:8px;background:#0003;border-radius:12px;padding:4px 6px 4px 14px}
+.wl li span{flex:1}
+.dic{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--tile);color:var(--tileInk);text-decoration:none;font-weight:800;font-family:Georgia,serif;font-size:20px}
+.dic.w{background:#ffffff22;color:var(--ink)}
+.score{display:flex;gap:10px;margin-top:16px}
+.score div{flex:1;background:#0003;border-radius:14px;padding:10px 14px}
+.score b{display:block;font-size:28px;font-weight:800;font-stretch:112%;color:var(--tile)}
+.score .p2 b{color:var(--p2)}
+.score span{font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+.ans{display:grid;gap:10px;margin-top:14px}
+.ans div{background:#0003;border-radius:14px;padding:12px 14px;border-left:5px solid var(--p1)}
+.ans div.p2{border-color:var(--p2)}
+.ans b{font-size:20px;font-weight:800;font-stretch:112%;text-transform:uppercase}
+.ans small{display:block;color:var(--soft)}
+.ans em{font-style:normal;float:right;font-weight:800;font-size:20px;color:var(--ok)}
+.modes{display:grid;gap:12px}
+.modes button{text-align:left;background:#0003;border-radius:16px;padding:16px 18px;min-height:64px}
+.modes b{display:block;font-size:20px;font-weight:800;font-stretch:112%}
+.modes span{color:var(--soft);font-size:14px}
+.modes button:not(:disabled):hover{background:#0005}
+.field{display:grid;gap:4px;margin-top:12px}
+.field span{font-size:14px;color:var(--soft)}
+.field input{font:inherit;font-size:16px;color:var(--ink);background:#0004;border:2px solid #ffffff22;border-radius:12px;padding:12px 14px;min-height:48px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-height:44px;border-radius:10px;background:#0003;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--tile);color:var(--tileInk)}
+.rules{margin-top:18px;color:var(--soft);font-size:14px}
+.rules summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center}
+</style>
+<div id="extra"></div>
+<details class="rules"><summary>Reglas</summary>
+<p><b>Letras.</b> Salen 9 letras al azar, siempre con al menos una palabra de 6 o más. Hay 45 segundos para formar la palabra más larga. Cuenta si está en el lemario de la RAE o es una forma (plural, femenino, conjugación) que aparece en Wikipedia en español. Los acentos no importan.</p>
+<p><b>Cifras.</b> Seis números y un objetivo entre 101 y 999. Toca un número, una operación y otro número; el resultado queda como nueva ficha. Solo valen restas con resultado positivo y divisiones exactas. Con «Nuevo cálculo» vuelves a los seis números sin perder tu mejor resultado, que es el que cuenta al final. 45 segundos.</p>
+<p><b>Puntos en duelo.</b> En letras, solo puntúa la palabra válida más larga (un punto por letra; si empatan, puntúan los dos). En cifras, solo puntúa quien quede más cerca: exacto 10, a 5 o menos 7, a 10 o menos 5. Gana quien sume más al final.</p>
+<p><b>En línea.</b> Una persona crea la partida y comparte el código; la otra abre este mismo enlace con su cuenta y se une. Las dos deben tener la página abierta a la vez.</p>
+</details>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const VOC='aaaaaaaaaaaeeeeeeeeeeeiiiiiiooooooooouuuu';
+const CON='bbcccccddddffgghhjlllllmmmnnnnnnñpppqrrrrrrrsssssssttttttvvxyz';
+const SMALL=[1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10],BIG=[25,50,75,100];
+const OPS={'+':(a,b)=>a+b,'−':(a,b)=>a>b?a-b:null,'×':(a,b)=>a*b,'÷':(a,b)=>b>1&&a%b===0?a/b:null};
+const SECS=45,TAG='cyl1';
+const BOOK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M6.5 17A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg>';
+let dict=null,disp=new Map(),dictErr=false,room=null,roomState='cargando',R=null; // R = sala con código
+let S={screen:'menu',names:['Jugador 1','Jugador 2'],rounds:6,myName:'',
+  solo:{tab:'L',pts:{L:0,C:0},L:null,C:null},duel:null,O:null};
+
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=s=>s[rnd(s.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+fetch('words.txt').then(r=>r.text()).then(t=>{const d=new Set();for(const l of t.split('\n')){const k=l.indexOf(' ');if(k<0)d.add(l);else{const n=l.slice(0,k);d.add(n);disp.set(n,l.slice(k+1))}}dict=d;render()}).catch(()=>{dictErr=true;render()});
+
+/* ---------- sorteos ---------- */
+function randLetters(){const nv=3+rnd(3);return shuffle([...Array(nv)].map(()=>pick(VOC)).concat([...Array(9-nv)].map(()=>pick(CON))))}
+function randNums(){
+  const pool=[...SMALL],nb=1+rnd(3),big=shuffle([...BIG]).slice(0,nb),nums=[];
+  while(nums.length<6-nb)nums.push(pool.splice(rnd(pool.length),1)[0]);
+  return{nums:shuffle([...big,...nums]),target:101+rnd(899)};
+}
+function fits(w,cnt){const c={};for(const ch of w){c[ch]=(c[ch]||0)+1;if(c[ch]>(cnt[ch]||0))return false}return true}
+function longest(letters){const cnt={};letters.forEach(c=>cnt[c]=(cnt[c]||0)+1);let m=0;for(const w of dict)if(w.length>m&&fits(w,cnt))m=w.length;return m}
+function dealLetters(){let r=randLetters();if(!dict)return r;for(let k=0;k<40&&longest(r)<6;k++)r=randLetters();return r}
+function newRound(type){return type==='L'?{type,letters:dealLetters(),phase:'ready'}:{type,...randNums(),phase:'ready'}}
+
+/* ---------- jugada ---------- */
+function makePlay(R){
+  const P={type:R.type,endsAt:Date.now()+SECS*1000,done:false,answer:null};
+  if(R.type==='L'){P.letters=[...R.letters];P.word=[]}
+  else{P.target=R.target;P.tiles=R.nums.map((v,id)=>({v,id,used:false}));P.steps=[];P.sel=null;P.op=null;P.next=6;let b=R.nums[0];for(const v of R.nums)if(Math.abs(v-R.target)<Math.abs(b-R.target))b=v;P.best={b,s:[]}}
+  return P;
+}
+function submitPlay(P){
+  if(!P||P.done)return;P.done=true;
+  if(P.type==='L')P.answer={w:P.word.map(i=>P.letters[i]).join('')};
+  else P.answer={b:P.best.b,s:[...P.best.s]};
+  afterSubmit();
+}
+function tapNum(P,id){
+  if(P.done)return;
+  const t=P.tiles.find(x=>x.id===id);if(!t||t.used)return;
+  if(P.sel===null||(P.sel===id&&!P.op)){P.sel=P.sel===id?null:id;P.op=null;return render()}
+  if(!P.op){P.sel=id;return render()}
+  if(P.sel===id)return;
+  const a=P.tiles.find(x=>x.id===P.sel);
+  let x=a.v,y=t.v;
+  if((P.op==='−'||P.op==='÷')&&y>x)[x,y]=[y,x];
+  const r=OPS[P.op](x,y);
+  if(r===null){const m=P.op==='÷'?'La división debe ser exacta.':'La resta debe dar un número positivo.';P.op=null;render();return flash(m)}
+  a.used=t.used=true;
+  const nt={v:r,id:P.next++,used:false};P.tiles.push(nt);
+  P.steps.push({txt:`${x} ${P.op} ${y} = ${r}`,r,res:nt.id,a:a.id,b:t.id});
+  P.sel=null;P.op=null;
+  if(Math.abs(r-P.target)<Math.abs(P.best.b-P.target))P.best={b:r,s:P.steps.map(s=>s.txt)};
+  if(r===P.target)return submitPlay(P);
+  render();
+}
+function undo(P){const s=P.steps.pop();if(!s)return;P.tiles=P.tiles.filter(t=>t.id!==s.res);P.tiles.find(t=>t.id===s.a).used=false;P.tiles.find(t=>t.id===s.b).used=false;P.sel=null;P.op=null;render()}
+function resetP(P){P.tiles=P.tiles.filter(t=>t.id<6);P.tiles.forEach(t=>t.used=false);P.steps=[];P.sel=null;P.op=null;render()}
+
+/* ---------- evaluación ---------- */
+const validW=w=>!!w&&!!dict&&dict.has(w);
+const ptsC=d=>d===0?10:d<=5?7:d<=10?5:0;
+function duelPts(type,ans,target){
+  if(type==='L'){const l=ans.map(a=>validW(a?.w)?a.w.length:0),m=Math.max(...l);return l.map(x=>m>0&&x===m?m:0)}
+  const d=ans.map(a=>a&&a.b!=null?Math.abs(a.b-target):Infinity),m=Math.min(...d);
+  return d.map(x=>x===m&&m<Infinity?ptsC(m):0);
+}
+function bestWords(letters){
+  if(!dict)return[];
+  const cnt={};letters.forEach(c=>cnt[c]=(cnt[c]||0)+1);
+  const out=[];
+  for(const w of dict){
+    if(w.length<5)continue;const c2={};let ok=true;
+    for(const ch of w){c2[ch]=(c2[ch]||0)+1;if(c2[ch]>(cnt[ch]||0)){ok=false;break}}
+    if(ok)out.push(w);
+  }
+  return out.sort((a,b)=>b.length-a.length).slice(0,6);
+}
+function solve(nums,target){
+  let best={d:Infinity,steps:null};
+  (function rec(arr,steps){
+    for(const v of arr){const d=Math.abs(v-target);if(d<best.d||(d===best.d&&steps.length<best.steps.length))best={d,v,steps:[...steps]}}
+    if(arr.length<2||(best.d===0&&steps.length>=best.steps.length))return;
+    for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++){
+      let a=arr[i],b=arr[j];if(a<b)[a,b]=[b,a];
+      const rest=arr.filter((_,k)=>k!==i&&k!==j),cand=[['+',a+b]];
+      if(b>1)cand.push(['×',a*b]);if(a>b)cand.push(['−',a-b]);if(b>1&&a%b===0)cand.push(['÷',a/b]);
+      for(const[op,r] of cand){
+        steps.push(`${a} ${op} ${b} = ${r}`);rest.push(r);rec(rest,steps);rest.pop();steps.pop();
+        if(best.d===0&&best.steps.length<=2)return;
+      }
+    }
+  })(nums,[]);
+  return best;
+}
+function solutionHTML(R){
+  if(R.type==='L'){const b=R.best||[];return`<div class="sol"><h2>Mejores palabras posibles</h2>${b.length?`<ul class="wl">${b.map(x=>{const d=disp.get(x)||x;return`<li><span><b>${esc(d.toUpperCase())}</b> · ${x.length} letras</span><a class="dic" href="https://dle.rae.es/${encodeURIComponent(d)}" target="_blank" rel="noopener" aria-label="Definición de ${esc(d)} en el diccionario de la RAE" title="Diccionario RAE">${BOOK}</a><a class="dic w" href="https://es.wikipedia.org/w/index.php?search=${encodeURIComponent(d)}" target="_blank" rel="noopener" aria-label="Buscar ${esc(d)} en Wikipedia" title="Wikipedia">W</a></li>`}).join('')}</ul>`:'<p>No hay palabras de 5 letras o más con estas letras.</p>'}</div>`}
+  const s=R.sol;if(!s)return'';
+  return`<div class="sol"><h2>${s.d===0?'Solución exacta':'Lo más cerca posible: '+s.v}</h2>${s.steps.length?`<ol>${s.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<p>El objetivo ya estaba entre los números.</p>'}</div>`;
+}
+function computeBest(R){if(R.type==='L')R.best=bestWords(R.letters);else R.sol=solve(R.nums,R.target)}
+
+/* ---------- flujo por modo ---------- */
+function afterSubmit(){
+  if(S.screen==='solo'){
+    const R=S.solo[S.solo.tab],a=R.P.answer;
+    if(R.type==='L'){const ok=validW(a.w);R.res={ok,msg:!a.w?'No formaste palabra.':!dict?'El diccionario no cargó.':ok?`«${a.w.toUpperCase()}» vale ${a.w.length} puntos.`:`«${a.w.toUpperCase()}» no está en el diccionario.`};if(ok)S.solo.pts.L+=a.w.length}
+    else{const d=a.b==null?Infinity:Math.abs(a.b-R.target),p=d===Infinity?0:ptsC(d);S.solo.pts.C+=p;R.res={ok:d===0,msg:d===0?'¡Exacto! 10 puntos.':a.b==null?'Sin resultado.':`Llegaste a ${a.b}, a ${d} del objetivo. ${p} puntos.`}}
+    R.phase='done';computeBest(R);
+  }else if(S.screen==='duel'){
+    const D=S.duel,k=D.phase==='play0'?0:1;D.R.ans[k]=D.R.P.answer;D.R.P=null;
+    if(k===0)D.phase='hand1';
+    else{const p=duelPts(D.R.type,D.R.ans,D.R.target);D.R.pts=p;D.scores[0]+=p[0];D.scores[1]+=p[1];computeBest(D.R);D.phase='reveal'}
+  }else if(S.screen==='online'){
+    const O=S.O;O.my=O.R.P.answer;O.phase='wait';
+    R?.presence({ans:{id:O.R.id,...O.my}});
+    checkReveal();
+  }
+  render();
+}
+
+/* ---------- reloj ---------- */
+function activeP(){
+  if(S.screen==='solo')return S.solo[S.solo.tab]?.P;
+  if(S.screen==='duel')return/^play/.test(S.duel?.phase)?S.duel.R.P:null;
+  if(S.screen==='online')return S.O?.phase==='play'?S.O.R.P:null;
+}
+setInterval(()=>{
+  const P=activeP();if(!P||P.done)return;
+  const rem=Math.max(0,Math.ceil((P.endsAt-Date.now())/1000));
+  const c=$('clock');if(c){c.textContent=rem;c.classList.toggle('low',rem<=10)}
+  if(rem<=0)submitPlay(P);
+},250);
+function flash(t){const m=$('msg');if(m){m.textContent=t;m.className='msg bad'}}
+
+/* ---------- piezas de pantalla ---------- */
+function clockHTML(P){const r=P&&!P.done?Math.max(0,Math.ceil((P.endsAt-Date.now())/1000)):P?0:SECS;return`<span class="clock${r<=10?' low':''}" id="clock">${r}</span>`}
+function playHTML(P,label){
+  if(P.type==='L'){
+    const used=new Set(P.word),w=P.word.map(i=>P.letters[i]).join('');
+    return`<div class="top"><span class="label">${label}</span>${clockHTML(P)}</div>
+    <div class="tiles">${P.letters.map((c,i)=>`<button class="t ${used.has(i)?'used':'on'}" data-i="${i}" ${P.done||used.has(i)?'disabled':''}>${esc(c)}</button>`).join('')}</div>
+    <div class="word">${w?esc(w):'<i>Toca las letras para formar tu palabra</i>'}</div>
+    ${P.done?'':`<div class="row"><button data-a="del">Borrar</button><button data-a="clr">Limpiar</button><button class="alt" data-a="ok">Listo</button></div>`}<div class="msg" id="msg"></div>`;
+  }
+  const live=P.tiles.filter(t=>!t.used);
+  return`<div class="top"><span class="label">${label}</span>${clockHTML(P)}</div>
+  <div class="target"><b>${P.target}</b></div>
+  <div class="tiles six">${live.map(t=>`<button class="t ${t.id===P.sel?'sel':'on'}" data-n="${t.id}" ${P.done?'disabled':''}>${t.v}</button>`).join('')}</div>
+  <div class="ops">${Object.keys(OPS).map(o=>`<button data-o="${o}" class="${P.op===o?'sel':''}" ${P.done||P.sel===null?'disabled':''} aria-label="${o}">${o}</button>`).join('')}</div>
+  ${P.steps.length?`<ul class="steps">${P.steps.map(s=>`<li>${s.txt}</li>`).join('')}</ul>`:''}
+  ${P.done?'':`<div class="row"><button data-a="undo" ${P.steps.length?'':'disabled'}>Deshacer</button><button data-a="rst">Nuevo cálculo</button><button class="alt" data-a="ok">Listo</button></div>`}
+  <div class="best"><span>Tu mejor cálculo</span><b>${P.best.b}</b><small>${P.best.b===P.target?'Exacto':`A ${Math.abs(P.best.b-P.target)} del objetivo`}${P.best.s.length?' · '+P.best.s.join(' · '):' · número inicial'}</small></div><div class="msg" id="msg"></div>`;
+}
+function bindPlay(P){
+  const b=$('board');
+  b.querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>{P.word.push(+e.dataset.i);render()});
+  b.querySelectorAll('[data-n]').forEach(e=>e.onclick=()=>tapNum(P,+e.dataset.n));
+  b.querySelectorAll('[data-o]').forEach(e=>e.onclick=()=>{P.op=P.op===e.dataset.o?null:e.dataset.o;render()});
+  bind('del',()=>{P.word.pop();render()});bind('clr',()=>{P.word=[];render()});
+  bind('undo',()=>undo(P));bind('rst',()=>resetP(P));bind('ok',()=>submitPlay(P));
+}
+function bind(a,f){document.querySelectorAll(`[data-a="${a}"]`).forEach(e=>e.onclick=f)}
+function ansHTML(R,names){
+  return`<div class="ans">${[0,1].map(k=>{
+    const a=R.ans[k],cls=k?'p2':'';
+    if(R.type==='L'){const w=a?.w||'',ok=validW(w);return`<div class="${cls}"><em>+${R.pts[k]}</em><small>${esc(names[k])}</small><b>${w?esc(ok?disp.get(w)||w:w):'—'}</b><small>${!w?'Sin palabra':ok?`${w.length} letras, válida`:'No está en el diccionario'}</small></div>`}
+    const d=a?.b==null?null:Math.abs(a.b-R.target);
+    return`<div class="${cls}"><em>+${R.pts[k]}</em><small>${esc(names[k])}</small><b>${a?.b??'—'}</b><small>${d===null?'Sin resultado':d===0?'Exacto':`A ${d} del objetivo`}${a?.s?.length?' · '+a.s.map(esc).join(' · '):''}</small></div>`;
+  }).join('')}</div>`;
+}
+function scoreHTML(names,sc){return`<div class="score"><div><b>${sc[0]}</b><span>${esc(names[0])}</span></div><div class="p2"><b>${sc[1]}</b><span>${esc(names[1])}</span></div></div>`}
+function roundLabel(i,n,type){return`Ronda ${i+1} de ${n} · ${type==='L'?'Letras':'Cifras'}`}
+function finalHTML(names,sc){
+  const w=sc[0]===sc[1]?'Empate':`Gana ${esc(sc[0]>sc[1]?names[0]:names[1])}`;
+  return`<div class="big"><p>Fin de la partida</p><h2>${w}</h2><p>${sc[0]} a ${sc[1]}</p></div>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  $('menuBtn').hidden=S.screen==='menu';
+  ({menu:rMenu,solo:rSolo,duel:rDuel,online:rOnline})[S.screen]();
+}
+function rMenu(){
+  const on=roomState==='ok';
+  $('board').innerHTML=`<div class="modes">
+    <button data-a="solo"><b>Solo</b><span>Practica letras o cifras a tu ritmo.</span></button>
+    <button data-a="duel"><b>Duelo en este teléfono</b><span>Dos jugadores con las mismas letras y números, por turnos y sin ver la respuesta del otro.</span></button>
+    <button data-a="online" ${on?'':'disabled'}><b>Duelo en línea</b><span>${on?'Cada quien en su teléfono, en vivo, con un código de partida.':roomState==='cargando'?'Conectando…':'No disponible en esta vista. La otra persona necesita acceso a esta página y haber iniciado sesión.'}</span></button>
+  </div>`;
+  $('extra').innerHTML='';
+  bind('solo',()=>{S.screen='solo';if(!S.solo.L)S.solo.L=newRound('L');render()});
+  bind('duel',()=>{S.screen='duel';S.duel=null;render()});
+  bind('online',()=>{S.screen='online';S.O={phase:'setup'};render()});
+}
+function rSolo(){
+  const so=S.solo,R=so[so.tab]||(so[so.tab]=newRound(so.tab));
+  if(R.phase==='ready'){R.P=makePlay(R);R.phase='play'}
+  let h=`<div class="tabs"><button data-a="tL" aria-selected="${so.tab==='L'}">Letras</button><button data-a="tC" aria-selected="${so.tab==='C'}">Cifras</button></div>`;
+  {h+=playHTML(R.P,R.phase==='done'?'Ronda terminada':R.type==='L'?'Forma la palabra más larga':'Llega al número');
+    if(R.phase==='done')h+=`<div class="row"><button class="main" data-a="next">Nueva ronda</button></div>`}
+  $('board').innerHTML=h;
+  if(R.res){const m=$('msg');m.textContent=R.res.msg;m.className='msg '+(R.res.ok?'ok':'bad')}
+  $('extra').innerHTML=(R.phase==='done'?solutionHTML(R):'')+`<div class="score"><div><b>${so.pts.L}</b><span>Puntos en letras</span></div><div><b>${so.pts.C}</b><span>Puntos en cifras</span></div></div>`;
+  bind('tL',()=>{so.tab='L';render()});bind('tC',()=>{so.tab='C';render()});
+  bind('next',()=>{so[so.tab]=newRound(so.tab);render()});
+  bindPlay(R.P);
+}
+function rDuel(){
+  const D=S.duel,b=$('board');
+  if(!D){
+    b.innerHTML=`<div class="big" style="padding:6px 0 0;text-align:left"><h2>Duelo en este teléfono</h2><p>Juegan por turnos con las mismas letras y números. Pásense el teléfono cuando se indique.</p></div>
+    <label class="field"><span>Jugador 1</span><input id="n0" maxlength="20" value="${esc(S.names[0])}"></label>
+    <label class="field"><span>Jugador 2</span><input id="n1" maxlength="20" value="${esc(S.names[1])}"></label>
+    <div class="field"><span>Rondas (alternan letras y cifras)</span><div class="seg">${[4,6,8,10].map(n=>`<button data-r="${n}" aria-pressed="${S.rounds===n}">${n}</button>`).join('')}</div></div>
+    <div class="row"><button class="main" data-a="start">Empezar</button></div>`;
+    $('extra').innerHTML='';
+    ['n0','n1'].forEach((id,k)=>$(id).oninput=e=>S.names[k]=e.target.value);
+    b.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{S.rounds=+e.dataset.r;render()});
+    bind('start',()=>{const n=S.names.map((x,k)=>x.trim()||`Jugador ${k+1}`);S.duel={names:n,n:S.rounds,i:0,scores:[0,0],R:null,phase:''};nextDuelRound();render()});
+    return;
+  }
+  const R=D.R,nm=D.names,lab=roundLabel(D.i,D.n,R.type);let h='';
+  if(D.phase==='hand0'||D.phase==='hand1'){const k=D.phase==='hand0'?0:1;
+    h=`<div class="big"><p>${lab}</p><h2>Turno de ${esc(nm[k])}</h2><p>${k?`${esc(nm[0])} ya jugó. Pásale el teléfono a ${esc(nm[1])}.`:`${esc(nm[1])}, no veas la pantalla.`}</p><p>Tienes ${SECS} segundos.</p></div><div class="row"><button class="main" data-a="go">Empezar mi turno</button></div>`}
+  else if(D.phase==='play0'||D.phase==='play1'){const k=D.phase==='play0'?0:1;h=playHTML(R.P,`<b>${esc(nm[k])}</b> · ${R.type==='L'?'palabra más larga':'llega al número'}`)}
+  else if(D.phase==='reveal')h=`<div class="label">${lab} · resultado</div>${R.type==='L'?`<div class="tiles" style="margin-top:10px">${R.letters.map(c=>`<div class="t on">${esc(c)}</div>`).join('')}</div>`:`<div class="target" style="margin-top:10px"><b>${R.target}</b></div>`}${ansHTML(R,nm)}<div class="row"><button class="main" data-a="nr">${D.i+1<D.n?'Siguiente ronda':'Ver resultado final'}</button></div>`;
+  else if(D.phase==='final')h=finalHTML(nm,D.scores)+`<div class="row"><button class="main" data-a="again">Revancha</button><button data-a="setup">Cambiar jugadores</button></div>`;
+  b.innerHTML=h;
+  $('extra').innerHTML=(D.phase==='reveal'?solutionHTML(R):'')+scoreHTML(nm,D.scores);
+  if(/^play/.test(D.phase))bindPlay(R.P);
+  bind('go',()=>{R.P=makePlay(R);D.phase=D.phase==='hand0'?'play0':'play1';render()});
+  bind('nr',()=>{D.i++;if(D.i>=D.n)D.phase='final';else nextDuelRound();render()});
+  bind('again',()=>{S.duel={...D,i:0,scores:[0,0]};nextDuelRound();render()});
+  bind('setup',()=>{S.duel=null;render()});
+}
+function nextDuelRound(){const D=S.duel,t=D.i%2?'C':'L';D.R={...newRound(t),ans:[null,null],pts:[0,0]};D.phase='hand0'}
+
+/* ---------- en línea ---------- */
+function opp(){
+  if(!R)return null;
+  const O=S.O;
+  return R.peers().find(p=>!p.sameTab&&p.presence?.g===TAG&&!!p.presence.host!==!!O.host)||null;
+}
+function rOnline(){
+  const O=S.O,b=$('board');const o=opp(),on=o?.presence?.name||'Rival';
+  const names=O.host?[O.name,on]:[on,O.name]; // jugador 1 = anfitrión
+  let h='';
+  if(O.phase==='setup'){
+    h=`<div class="big" style="padding:6px 0 0;text-align:left"><h2>Duelo en línea</h2><p>Una persona crea la partida; la otra abre esta misma página y entra con el código.</p></div>
+    <label class="field"><span>Tu nombre</span><input id="myn" maxlength="20" value="${esc(S.myName)}" placeholder="Cómo te verá tu rival"></label>
+    <div class="field"><span>Rondas</span><div class="seg">${[4,6,8,10].map(n=>`<button data-r="${n}" aria-pressed="${S.rounds===n}">${n}</button>`).join('')}</div></div>
+    <div class="row"><button class="main" data-a="create">Crear partida</button></div>
+    <label class="field"><span>¿Ya tienes un código?</span><input id="code" maxlength="6" autocapitalize="characters" placeholder="Ej. K7QX"></label>
+    <div class="row"><button data-a="join">Unirme</button></div><div class="msg bad" id="msg">${esc(O.err||'')}</div>`;
+  }else if(O.phase==='lobby'){
+    h=O.host?`<div class="big"><p>Comparte este código</p><div class="code">${esc(O.code.toUpperCase())}</div><p>${o?`<b style="color:var(--ink)">${esc(on)}</b> ya está aquí.`:'Esperando a tu rival…'}</p></div><div class="row"><button class="main" data-a="begin" ${o?'':'disabled'}>Empezar partida</button></div>`
+      :`<div class="big"><p>Partida ${esc(O.code.toUpperCase())}</p><h2>${o?`Con ${esc(on)}`:'Buscando la partida…'}</h2><p>${o?'Esperando a que empiece la partida.':'Revisa que el código sea correcto y que la otra persona tenga la página abierta.'}</p></div>`;
+  }else if(O.phase==='play')h=playHTML(O.R.P,`${roundLabel(O.R.i,O.R.n,O.R.type)}`);
+  else if(O.phase==='wait')h=`<div class="big"><p>${roundLabel(O.R.i,O.R.n,O.R.type)}</p><h2>Respuesta enviada</h2><p>Esperando a ${esc(on)}…</p></div>`;
+  else if(O.phase==='reveal'){const X=O.R;
+    h=`<div class="label">${roundLabel(X.i,X.n,X.type)} · resultado</div>${X.type==='L'?`<div class="tiles" style="margin-top:10px">${X.letters.map(c=>`<div class="t on">${esc(c)}</div>`).join('')}</div>`:`<div class="target" style="margin-top:10px"><b>${X.target}</b></div>`}${ansHTML(X,names)}
+    ${O.host?`<div class="row"><button class="main" data-a="onext">${X.i+1<X.n?'Siguiente ronda':'Ver resultado final'}</button></div>`:`<p class="label" style="text-align:center;margin-top:12px">${esc(on)} pasará a la siguiente ronda.</p>`}`}
+  else if(O.phase==='final')h=finalHTML(names,O.scores)+(O.host?`<div class="row"><button class="main" data-a="orem">Revancha</button></div>`:'');
+  if(O.phase!=='setup'&&O.phase!=='lobby'&&!o)h+=`<p class="msg bad">Tu rival se desconectó. Si vuelve a abrir la página con el mismo código, la partida sigue.</p>`;
+  b.innerHTML=h;
+  $('extra').innerHTML=(O.phase==='reveal'?solutionHTML(O.R):'')+(O.scores&&O.phase!=='setup'&&O.phase!=='lobby'?scoreHTML(names,O.scores):'');
+  if(O.phase==='setup'){
+    $('myn').oninput=e=>S.myName=e.target.value;
+    b.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{S.rounds=+e.dataset.r;render()});
+    bind('create',()=>enterRoom([...Array(4)].map(()=>pick('abcdefghjkmnpqrstuvwxyz23456789')).join(''),true));
+    bind('join',()=>{const c=$('code').value.trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){O.err='El código tiene 4 letras o números.';return render()}enterRoom(c,false)});
+  }
+  if(O.phase==='play')bindPlay(O.R.P);
+  bind('begin',()=>hostRound(0));
+  bind('onext',()=>{const i=O.R.i+1;if(i>=O.R.n){O.phase='final';R.presence({r:{...pubRound(O.R),fin:true}});render()}else hostRound(i)});
+  bind('orem',()=>{O.scores=[0,0];hostRound(0)});
+}
+async function enterRoom(code,host){
+  const O=S.O;O.err='';O.name=S.myName.trim()||(host?'Anfitrión':'Invitado');
+  try{R=await room.join('cyl-'+code)}catch(e){O.err='No se pudo entrar a la partida. Intenta de nuevo.';return render()}
+  Object.assign(O,{code,host,phase:'lobby',scores:[0,0],R:null,my:null,n:S.rounds,lastId:null});
+  R.presence({g:TAG,name:O.name,host,r:null,ans:null});
+  R.onPeers(onRoom);render();
+}
+function pubRound(X){return X.type==='L'?{id:X.id,i:X.i,n:X.n,type:'L',letters:X.letters}:{id:X.id,i:X.i,n:X.n,type:'C',nums:X.nums,target:X.target}}
+function hostRound(i){
+  const O=S.O,t=i%2?'C':'L';
+  const X=t==='L'?{type:'L',letters:dealLetters()}:{type:'C',...randNums()};
+  X.i=i;X.n=O.n;X.id=Math.random().toString(36).slice(2,10);
+  R.presence({r:pubRound(X)});
+  startOnlineRound(X);
+}
+function startOnlineRound(X){
+  const O=S.O;O.R={...X,ans:[null,null],pts:[0,0]};O.R.P=makePlay(O.R);O.my=null;O.phase='play';R?.presence({ans:null});render();
+}
+function onRoom(){
+  const O=S.O;if(S.screen!=='online'||!O||O.phase==='setup')return;
+  const o=opp(),pr=o?.presence;
+  if(!O.host&&pr?.r){
+    const r=pr.r;
+    if(r.fin&&O.phase!=='final'){O.phase='final';return render()}
+    if(!r.fin&&r.id&&r.id!==O.lastId){
+      O.lastId=r.id;if(+r.i===0)O.scores=[0,0];
+      const X=r.type==='L'?{type:'L',letters:(r.letters||[]).slice(0,9).map(c=>String(c).slice(0,1))}:{type:'C',nums:(r.nums||[]).slice(0,6).map(Number),target:+r.target};
+      X.i=+r.i;X.n=+r.n;X.id=r.id;startOnlineRound(X);return;
+    }
+  }
+  checkReveal();
+  if(O.phase!=='play')render();
+}
+function checkReveal(){
+  const O=S.O;if(!O||O.phase!=='wait')return;
+  const a=opp()?.presence?.ans;
+  if(!a||a.id!==O.R.id)return;
+  const theirs=O.R.type==='L'?{w:String(a.w||'').toLowerCase().replace(/[^a-zñ]/g,'').slice(0,9)}:{b:a.b==null?null:Number(a.b),s:Array.isArray(a.s)?a.s.slice(0,6).map(String):[]};
+  const X=O.R;X.ans=O.host?[O.my,theirs]:[theirs,O.my];
+  X.pts=duelPts(X.type,X.ans,X.target);O.scores[0]+=X.pts[0];O.scores[1]+=X.pts[1];
+  computeBest(X);O.phase='reveal';render();
+}
+
+$('menuBtn').onclick=()=>{if(R){R.leave();R=null}S.screen='menu';render()};
+
+(window.claude?.use?.('room')??Promise.resolve(null)).then(r=>{room=r;roomState=r?'ok':'no';render()}).catch(()=>{roomState='no';render()});
+setTimeout(()=>{if(roomState==='cargando'){roomState='no';render()}},20000);
+
+function start(d){
+  if(d&&d.screen){S=d;if(S.screen==='online'){S.screen='menu';S.O=null}}
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>({...S,O:null}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
